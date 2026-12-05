@@ -1,0 +1,7 @@
+{
+    "uuid": "deepseek-balance@grptx.github.io",
+    "name": "DeepSeek Balance",
+    "description": "Remaining DeepSeek API credit in the top panel.",
+    "shell-version": ["50"],
+    "version": 1
+}
