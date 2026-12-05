@@ -1,0 +1,81 @@
+# German translation for DeepSeek Balance.
+# Copyright (C) 2026 grptx
+# This file is distributed under the same license as the extension.
+msgid ""
+msgstr ""
+"Project-Id-Version: gnome-deepseek-balance\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 19:31+0100\n"
+"PO-Revision-Date: 2026-12-05 19:40+0100\n"
+"Last-Translator: grptx\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: extension.js:60
+msgid "Updating…"
+msgstr "Wird aktualisiert…"
+
+#: extension.js:64
+msgid "Refresh now"
+msgstr "Jetzt aktualisieren"
+
+#: extension.js:68 prefs.js:36
+msgid "Refresh interval"
+msgstr "Aktualisierungsintervall"
+
+#: extension.js:71 prefs.js:39
+#, javascript-format
+msgid "%d min"
+msgstr "%d Min."
+
+#: extension.js:167
+msgid "API key not found in ~/.config/gnome-deepseek-balance/key"
+msgstr "API-Schlüssel nicht gefunden in ~/.config/gnome-deepseek-balance/key"
+
+#: extension.js:194
+msgid "No balance returned"
+msgstr "Kein Guthaben übermittelt"
+
+#: extension.js:200
+msgid "Total"
+msgstr "Gesamt"
+
+#: extension.js:200
+msgid "Granted"
+msgstr "Gewährt"
+
+#: extension.js:200
+msgid "Topped up"
+msgstr "Aufgeladen"
+
+#: extension.js:202
+msgid "⚠ Account unavailable"
+msgstr "⚠ Konto nicht verfügbar"
+
+#: extension.js:210
+msgid "Error"
+msgstr "Fehler"
+
+#: prefs.js:16
+msgid "Left"
+msgstr "Links"
+
+#: prefs.js:18
+msgid "Center"
+msgstr "Mitte"
+
+#: prefs.js:20
+msgid "Right"
+msgstr "Rechts"
+
+#: prefs.js:37
+msgid "How often the balance is fetched"
+msgstr "Wie oft das Guthaben abgerufen wird"
+
+#: prefs.js:46
+msgid "Panel position"
+msgstr "Position in der Leiste"

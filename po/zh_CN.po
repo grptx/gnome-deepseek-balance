@@ -1,0 +1,81 @@
+# Chinese (Simplified) translation for DeepSeek Balance.
+# Copyright (C) 2026 grptx
+# This file is distributed under the same license as the extension.
+msgid ""
+msgstr ""
+"Project-Id-Version: gnome-deepseek-balance\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 19:31+0100\n"
+"PO-Revision-Date: 2026-12-05 19:40+0100\n"
+"Last-Translator: grptx\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: extension.js:60
+msgid "Updating…"
+msgstr "正在更新…"
+
+#: extension.js:64
+msgid "Refresh now"
+msgstr "立即刷新"
+
+#: extension.js:68 prefs.js:36
+msgid "Refresh interval"
+msgstr "刷新间隔"
+
+#: extension.js:71 prefs.js:39
+#, javascript-format
+msgid "%d min"
+msgstr "%d 分钟"
+
+#: extension.js:167
+msgid "API key not found in ~/.config/gnome-deepseek-balance/key"
+msgstr "在 ~/.config/gnome-deepseek-balance/key 中找不到 API 密钥"
+
+#: extension.js:194
+msgid "No balance returned"
+msgstr "未返回余额"
+
+#: extension.js:200
+msgid "Total"
+msgstr "总计"
+
+#: extension.js:200
+msgid "Granted"
+msgstr "赠送"
+
+#: extension.js:200
+msgid "Topped up"
+msgstr "充值"
+
+#: extension.js:202
+msgid "⚠ Account unavailable"
+msgstr "⚠ 账户不可用"
+
+#: extension.js:210
+msgid "Error"
+msgstr "错误"
+
+#: prefs.js:16
+msgid "Left"
+msgstr "左"
+
+#: prefs.js:18
+msgid "Center"
+msgstr "居中"
+
+#: prefs.js:20
+msgid "Right"
+msgstr "右"
+
+#: prefs.js:37
+msgid "How often the balance is fetched"
+msgstr "获取余额的频率"
+
+#: prefs.js:46
+msgid "Panel position"
+msgstr "面板位置"

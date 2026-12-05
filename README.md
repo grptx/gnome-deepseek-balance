@@ -78,7 +78,8 @@ After each change, copy `extension.js` to the extension directory again and repe
 
 ## Translations
 
-UI strings use gettext; English is the source language and Italian is included in `po/it.po`.
+UI strings use gettext; English is the source language. Translations included: Italian, French,
+German, Spanish, Russian and Simplified Chinese (`po/*.po`).
 Building the package with translations requires `gettext` (`msgfmt`).
 
 To add a language, copy `po/it.po` to `po/<language>.po`, translate the `msgstr` entries and
