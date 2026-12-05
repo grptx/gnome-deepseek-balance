@@ -8,7 +8,7 @@ import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {CONFIG_FILE, REFRESH_CHOICES, loadConfig, saveConfig} from './config.js';
 
 const API_URL = 'https://api.deepseek.com/user/balance';
@@ -57,18 +57,18 @@ export default class DeepSeekBalanceExtension extends Extension {
         });
         this._button.add_child(this._label);
 
-        this._details = new PopupMenu.PopupMenuItem('Aggiornamento…', {reactive: false});
+        this._details = new PopupMenu.PopupMenuItem(_('Updating…'), {reactive: false});
         this._button.menu.addMenuItem(this._details);
         this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const refresh = new PopupMenu.PopupMenuItem('Aggiorna ora');
+        const refresh = new PopupMenu.PopupMenuItem(_('Refresh now'));
         refresh.connect('activate', () => this._refresh());
         this._button.menu.addMenuItem(refresh);
 
-        this._intervalMenu = new PopupMenu.PopupSubMenuMenuItem('Intervallo di aggiornamento');
+        this._intervalMenu = new PopupMenu.PopupSubMenuMenuItem(_('Refresh interval'));
         this._refreshItems = [];
         for (const seconds of REFRESH_CHOICES) {
-            const item = new PopupMenu.PopupMenuItem(`${seconds / 60} min`);
+            const item = new PopupMenu.PopupMenuItem(_('%d min').replace('%d', seconds / 60));
             item.connect('activate', () => this._setRefreshSeconds(seconds));
             this._intervalMenu.menu.addMenuItem(item);
             this._refreshItems.push([seconds, item]);
@@ -126,7 +126,7 @@ export default class DeepSeekBalanceExtension extends Extension {
                     this._onConfigChanged();
             });
         } catch (e) {
-            console.error(`DeepSeek Balance: impossibile monitorare la configurazione: ${e.message}`);
+            console.error(`DeepSeek Balance: cannot monitor config: ${e.message}`);
         }
     }
 
@@ -164,7 +164,7 @@ export default class DeepSeekBalanceExtension extends Extension {
 
         const key = this._readKey();
         if (!key) {
-            this._fail('API key non trovata in ~/.config/gnome-deepseek-balance/key');
+            this._fail(_('API key not found in ~/.config/gnome-deepseek-balance/key'));
             return;
         }
 
@@ -191,15 +191,15 @@ export default class DeepSeekBalanceExtension extends Extension {
             return;
         const infos = data.balance_infos ?? [];
         if (!infos.length) {
-            this._fail('Nessun saldo restituito');
+            this._fail(_('No balance returned'));
             return;
         }
 
         this._label.set_text(formatAmount(infos[0]));
         const lines = infos.map(i =>
-            `Totale: ${formatAmount(i)}\nOmaggio: ${CURRENCY_SYMBOL[i.currency] ?? ''}${i.granted_balance}\nRicarica: ${CURRENCY_SYMBOL[i.currency] ?? ''}${i.topped_up_balance}`);
+            `${_('Total')}: ${formatAmount(i)}\n${_('Granted')}: ${CURRENCY_SYMBOL[i.currency] ?? ''}${i.granted_balance}\n${_('Topped up')}: ${CURRENCY_SYMBOL[i.currency] ?? ''}${i.topped_up_balance}`);
         if (data.is_available === false)
-            lines.unshift('⚠ Account non disponibile');
+            lines.unshift(_('⚠ Account unavailable'));
         this._details.label.text = lines.join('\n\n');
     }
 
@@ -207,6 +207,6 @@ export default class DeepSeekBalanceExtension extends Extension {
         if (!this._button)
             return;
         this._label.set_text('DS —');
-        this._details.label.text = `Errore: ${message}`;
+        this._details.label.text = `${_('Error')}: ${message}`;
     }
 }

@@ -56,6 +56,6 @@ export function saveConfig(config) {
         keyFile.save_to_file(tmp);
         GLib.rename(tmp, CONFIG_FILE);
     } catch (e) {
-        console.error(`DeepSeek Balance: impossibile salvare la configurazione: ${e.message}`);
+        console.error(`DeepSeek Balance: cannot save config: ${e.message}`);
     }
 }

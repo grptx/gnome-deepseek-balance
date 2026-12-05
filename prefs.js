@@ -1,7 +1,7 @@
 // Preferences window, backed by the same KeyFile config as the extension.
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
-import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
     POSITIONS,
@@ -10,7 +10,18 @@ import {
     saveConfig,
 } from './config.js';
 
-const POSITION_LABELS = {left: 'Sinistra', center: 'Centro', right: 'Destra'};
+function positionLabel(position) {
+    switch (position) {
+    case 'left':
+        return _('Left');
+    case 'center':
+        return _('Center');
+    case 'right':
+        return _('Right');
+    default:
+        return position;
+    }
+}
 
 export default class DeepSeekBalancePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -22,16 +33,20 @@ export default class DeepSeekBalancePreferences extends ExtensionPreferences {
         window.add(page);
 
         const intervalRow = new Adw.ComboRow({
-            title: 'Intervallo di aggiornamento',
-            subtitle: 'Ogni quanto viene letto il saldo',
-            model: new Gtk.StringList({strings: REFRESH_CHOICES.map(s => `${s / 60} min`)}),
+            title: _('Refresh interval'),
+            subtitle: _('How often the balance is fetched'),
+            model: new Gtk.StringList({
+                strings: REFRESH_CHOICES.map(s => _('%d min').replace('%d', s / 60)),
+            }),
             selected: Math.max(0, REFRESH_CHOICES.indexOf(config.refreshSeconds)),
         });
         group.add(intervalRow);
 
         const positionRow = new Adw.ComboRow({
-            title: 'Posizione nella barra',
-            model: new Gtk.StringList({strings: POSITIONS.map(p => POSITION_LABELS[p])}),
+            title: _('Panel position'),
+            model: new Gtk.StringList({
+                strings: POSITIONS.map(p => positionLabel(p)),
+            }),
             selected: Math.max(0, POSITIONS.indexOf(config.panelPosition)),
         });
         group.add(positionRow);

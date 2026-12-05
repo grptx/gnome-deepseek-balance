@@ -18,7 +18,7 @@ A GNOME Shell extension that displays the remaining balance of your DeepSeek API
 git clone https://github.com/grptx/gnome-deepseek-balance.git
 cd deepseek-indicator
 mkdir -p ~/.local/share/gnome-shell/extensions/deepseek-balance@grptx.github.io
-cp metadata.json extension.js ~/.local/share/gnome-shell/extensions/deepseek-balance@grptx.github.io/
+cp metadata.json extension.js prefs.js config.js ~/.local/share/gnome-shell/extensions/deepseek-balance@grptx.github.io/
 ```
 
 Log out and back in (on Wayland the shell cannot be reloaded in place), then enable the extension:
@@ -75,6 +75,19 @@ timeout -s TERM 45 dbus-run-session -- bash -c '
 
 After each change, copy `extension.js` to the extension directory again and repeat the test
 (killing the headless shell does not touch your real session).
+
+## Translations
+
+UI strings use gettext; English is the source language and Italian is included in `po/it.po`.
+Building the package with translations requires `gettext` (`msgfmt`).
+
+To add a language, copy `po/it.po` to `po/<language>.po`, translate the `msgstr` entries and
+rebuild the package. `gnome-extensions pack` compiles the files in `po/` into `locale/`:
+
+```sh
+gnome-extensions pack --podir=po --gettext-domain=gnome-deepseek-balance \
+    --extra-source=config.js --extra-source=LICENSE --force -o dist .
+```
 
 ## License
 
