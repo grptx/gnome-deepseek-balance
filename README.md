@@ -40,6 +40,8 @@ chmod 600 ~/.config/gnome-deepseek-balance/key
 
 `$DEEPSEEK_API_KEY` is used as a fallback. The key is never written to the repository.
 
+The key is read locally and sent only to `api.deepseek.com` over HTTPS.
+
 The refresh interval and panel position (left/center/right) are saved in
 `~/.config/gnome-deepseek-balance/config`; change them from the panel menu or from the
 extension preferences (Extensions app → gear icon). Changes apply live.

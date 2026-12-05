@@ -1,7 +1,7 @@
 {
     "uuid": "deepseek-balance@grptx.github.io",
     "name": "DeepSeek Balance",
-    "description": "Remaining DeepSeek API credit in the top panel.",
-    "shell-version": ["50"],
-    "version": 1
+    "description": "Shows your remaining DeepSeek API credit in the top panel. Requires a DeepSeek API key.",
+    "url": "https://github.com/grptx/gnome-deepseek-balance",
+    "shell-version": ["50"]
 }

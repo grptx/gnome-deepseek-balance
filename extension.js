@@ -42,6 +42,11 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._session = null;
         this._button?.destroy();
         this._button = null;
+        this._label = null;
+        this._details = null;
+        this._intervalMenu = null;
+        this._refreshItems = [];
+        this._config = null;
     }
 
     _addButton() {
