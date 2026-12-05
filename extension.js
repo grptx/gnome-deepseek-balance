@@ -1,5 +1,5 @@
 // DeepSeek API credit in the top panel.
-// Key: $XDG_CONFIG_HOME/deepseek-indicator/key (or $DEEPSEEK_API_KEY).
+// Key: $XDG_CONFIG_HOME/gnome-deepseek-balance/key (or $DEEPSEEK_API_KEY).
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Soup from 'gi://Soup?version=3.0';
@@ -148,7 +148,7 @@ export default class DeepSeekBalanceExtension extends Extension {
     }
 
     _readKey() {
-        const path = GLib.build_filenamev([GLib.get_user_config_dir(), 'deepseek-indicator', 'key']);
+        const path = GLib.build_filenamev([GLib.get_user_config_dir(), 'gnome-deepseek-balance', 'key']);
         try {
             const [, contents] = GLib.file_get_contents(path);
             const key = new TextDecoder().decode(contents).trim();
@@ -166,7 +166,7 @@ export default class DeepSeekBalanceExtension extends Extension {
 
         const key = this._readKey();
         if (!key) {
-            this._fail('API key non trovata in ~/.config/deepseek-indicator/key');
+            this._fail('API key non trovata in ~/.config/gnome-deepseek-balance/key');
             return;
         }
 

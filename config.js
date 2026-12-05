@@ -1,7 +1,7 @@
 // Shared configuration (KeyFile, no GSettings schema needed).
 import GLib from 'gi://GLib';
 
-export const CONFIG_FILE = GLib.build_filenamev([GLib.get_user_config_dir(), 'deepseek-indicator', 'config']);
+export const CONFIG_FILE = GLib.build_filenamev([GLib.get_user_config_dir(), 'gnome-deepseek-balance', 'config']);
 export const DEFAULT_REFRESH_SECONDS = 300;
 export const REFRESH_CHOICES = [60, 300, 900, 1800, 3600];
 export const POSITIONS = ['left', 'center', 'right'];

@@ -4,7 +4,7 @@ import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 import system from 'system';
 
-const path = GLib.build_filenamev([GLib.get_user_config_dir(), 'deepseek-indicator', 'key']);
+const path = GLib.build_filenamev([GLib.get_user_config_dir(), 'gnome-deepseek-balance', 'key']);
 const [, contents] = GLib.file_get_contents(path);
 const key = new TextDecoder().decode(contents).trim();
 

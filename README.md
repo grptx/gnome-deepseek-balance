@@ -29,19 +29,19 @@ gnome-extensions enable deepseek-balance@grptx.github.io
 
 ## Configuration
 
-The API key goes in `~/.config/deepseek-indicator/key`:
+The API key goes in `~/.config/gnome-deepseek-balance/key`:
 
 ```sh
-mkdir -p ~/.config/deepseek-indicator
-printf '%s' 'sk-...' > ~/.config/deepseek-indicator/key
-chmod 700 ~/.config/deepseek-indicator
-chmod 600 ~/.config/deepseek-indicator/key
+mkdir -p ~/.config/gnome-deepseek-balance
+printf '%s' 'sk-...' > ~/.config/gnome-deepseek-balance/key
+chmod 700 ~/.config/gnome-deepseek-balance
+chmod 600 ~/.config/gnome-deepseek-balance/key
 ```
 
 `$DEEPSEEK_API_KEY` is used as a fallback. The key is never written to the repository.
 
 The refresh interval and panel position (left/center/right) are saved in
-`~/.config/deepseek-indicator/config`; change them from the panel menu or from the
+`~/.config/gnome-deepseek-balance/config`; change them from the panel menu or from the
 extension preferences (Extensions app → gear icon). Changes apply live.
 
 ## Check
