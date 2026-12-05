@@ -10,15 +10,49 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const API_URL = 'https://api.deepseek.com/user/balance';
-const REFRESH_SECONDS = 300;
+const CONFIG_FILE = GLib.build_filenamev([GLib.get_user_config_dir(), 'deepseek-indicator', 'config']);
+const DEFAULT_REFRESH_SECONDS = 300;
+const REFRESH_CHOICES = [60, 300, 900, 1800, 3600];
 const CURRENCY_SYMBOL = {USD: '$', CNY: '¥'};
 
 function formatAmount(info) {
     return `${CURRENCY_SYMBOL[info.currency] ?? `${info.currency} `}${info.total_balance}`;
 }
 
+function loadRefreshSeconds() {
+    try {
+        const keyFile = new GLib.KeyFile();
+        keyFile.load_from_file(CONFIG_FILE, GLib.KeyFileFlags.NONE);
+        const seconds = keyFile.get_integer('main', 'refresh_seconds');
+        if (REFRESH_CHOICES.includes(seconds))
+            return seconds;
+    } catch {
+        // no config yet: use the default
+    }
+    return DEFAULT_REFRESH_SECONDS;
+}
+
+function saveRefreshSeconds(seconds) {
+    try {
+        const keyFile = new GLib.KeyFile();
+        try {
+            keyFile.load_from_file(CONFIG_FILE, GLib.KeyFileFlags.NONE);
+        } catch {
+            // first write
+        }
+        keyFile.set_integer('main', 'refresh_seconds', seconds);
+        GLib.mkdir_with_parents(GLib.path_get_dirname(CONFIG_FILE), 0o700);
+        keyFile.save_to_file(CONFIG_FILE);
+    } catch (e) {
+        console.error(`DeepSeek Balance: impossibile salvare la configurazione: ${e.message}`);
+    }
+}
+
 export default class DeepSeekBalanceExtension extends Extension {
     enable() {
+        this._refreshSeconds = loadRefreshSeconds();
+        this._refreshItems = [];
+
         this._button = new PanelMenu.Button(0.0, 'DeepSeek Balance', false);
         this._label = new St.Label({
             text: 'DS …',
@@ -35,15 +69,22 @@ export default class DeepSeekBalanceExtension extends Extension {
         refresh.connect('activate', () => this._refresh());
         this._button.menu.addMenuItem(refresh);
 
+        this._intervalMenu = new PopupMenu.PopupSubMenuMenuItem('Intervallo di aggiornamento');
+        for (const seconds of REFRESH_CHOICES) {
+            const item = new PopupMenu.PopupMenuItem(`${seconds / 60} min`);
+            item.connect('activate', () => this._setRefreshSeconds(seconds));
+            this._intervalMenu.menu.addMenuItem(item);
+            this._refreshItems.push([seconds, item]);
+        }
+        this._button.menu.addMenuItem(this._intervalMenu);
+        this._syncRefreshOrnament();
+
         this._session = new Soup.Session();
         this._session.timeout = 15;
 
         this._refresh();
-        // ponytail: fixed 5-min poll, no settings UI; add a prefs page if the interval must change.
-        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, REFRESH_SECONDS, () => {
-            this._refresh();
-            return GLib.SOURCE_CONTINUE;
-        });
+        // ponytail: interval only; panel position/prefs window skipped until requested.
+        this._startTimer();
     }
 
     disable() {
@@ -55,6 +96,35 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._session = null;
         this._button?.destroy();
         this._button = null;
+    }
+
+    _startTimer() {
+        if (this._timerId) {
+            GLib.source_remove(this._timerId);
+            this._timerId = 0;
+        }
+        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, this._refreshSeconds, () => {
+            this._refresh();
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _setRefreshSeconds(seconds) {
+        if (seconds === this._refreshSeconds)
+            return;
+        this._refreshSeconds = seconds;
+        saveRefreshSeconds(seconds);
+        this._syncRefreshOrnament();
+        this._startTimer();
+        this._refresh();
+    }
+
+    _syncRefreshOrnament() {
+        for (const [seconds, item] of this._refreshItems) {
+            item.setOrnament(seconds === this._refreshSeconds
+                ? PopupMenu.Ornament.DOT
+                : PopupMenu.Ornament.NO_DOT);
+        }
     }
 
     _readKey() {
