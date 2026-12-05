@@ -21,37 +21,11 @@ function formatAmount(info) {
 export default class DeepSeekBalanceExtension extends Extension {
     enable() {
         this._config = loadConfig();
-        this._refreshItems = [];
-
-        this._button = new PanelMenu.Button(0.0, 'DeepSeek Balance', false);
-        this._label = new St.Label({
-            text: 'DS …',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._button.add_child(this._label);
-        Main.panel.addToStatusArea(this.uuid, this._button, 0, this._config.panelPosition);
-
-        this._details = new PopupMenu.PopupMenuItem('Aggiornamento…', {reactive: false});
-        this._button.menu.addMenuItem(this._details);
-        this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-
-        const refresh = new PopupMenu.PopupMenuItem('Aggiorna ora');
-        refresh.connect('activate', () => this._refresh());
-        this._button.menu.addMenuItem(refresh);
-
-        this._intervalMenu = new PopupMenu.PopupSubMenuMenuItem('Intervallo di aggiornamento');
-        for (const seconds of REFRESH_CHOICES) {
-            const item = new PopupMenu.PopupMenuItem(`${seconds / 60} min`);
-            item.connect('activate', () => this._setRefreshSeconds(seconds));
-            this._intervalMenu.menu.addMenuItem(item);
-            this._refreshItems.push([seconds, item]);
-        }
-        this._button.menu.addMenuItem(this._intervalMenu);
-        this._syncRefreshOrnament();
 
         this._session = new Soup.Session();
         this._session.timeout = 15;
 
+        this._addButton();
         this._startConfigMonitor();
         this._refresh();
         this._startTimer();
@@ -68,6 +42,43 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._session = null;
         this._button?.destroy();
         this._button = null;
+    }
+
+    _addButton() {
+        this._button = new PanelMenu.Button(0.0, 'DeepSeek Balance', false);
+        this._label = new St.Label({
+            text: 'DS …',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._button.add_child(this._label);
+
+        this._details = new PopupMenu.PopupMenuItem('Aggiornamento…', {reactive: false});
+        this._button.menu.addMenuItem(this._details);
+        this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        const refresh = new PopupMenu.PopupMenuItem('Aggiorna ora');
+        refresh.connect('activate', () => this._refresh());
+        this._button.menu.addMenuItem(refresh);
+
+        this._intervalMenu = new PopupMenu.PopupSubMenuMenuItem('Intervallo di aggiornamento');
+        this._refreshItems = [];
+        for (const seconds of REFRESH_CHOICES) {
+            const item = new PopupMenu.PopupMenuItem(`${seconds / 60} min`);
+            item.connect('activate', () => this._setRefreshSeconds(seconds));
+            this._intervalMenu.menu.addMenuItem(item);
+            this._refreshItems.push([seconds, item]);
+        }
+        this._button.menu.addMenuItem(this._intervalMenu);
+        this._syncRefreshOrnament();
+
+        Main.panel.addToStatusArea(this.uuid, this._button, 0, this._config.panelPosition);
+    }
+
+    _recreateButton() {
+        this._button?.destroy();
+        this._button = null;
+        this._addButton();
+        this._refresh();
     }
 
     _startTimer() {
@@ -125,26 +136,8 @@ export default class DeepSeekBalanceExtension extends Extension {
         }
         if (config.panelPosition !== this._config.panelPosition) {
             this._config.panelPosition = config.panelPosition;
-            this._moveToPosition(config.panelPosition);
+            this._recreateButton();
         }
-    }
-
-    _moveToPosition(position) {
-        // ponytail: private panel boxes; there is no public API to move an indicator.
-        const box = {
-            left: Main.panel._leftBox,
-            center: Main.panel._centerBox,
-            right: Main.panel._rightBox,
-        }[position];
-        if (!box || !this._button)
-            return;
-
-        const container = this._button.container;
-        const parent = container.get_parent();
-        if (parent === box)
-            return;
-        parent?.remove_child(container);
-        box.insert_child_at_index(container, 0);
     }
 
     _readKey() {
