@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-deepseek-balance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:31+0100\n"
+"POT-Creation-Date: 2026-12-05 19:36+0100\n"
 "PO-Revision-Date: 2026-12-05 19:40+0100\n"
 "Last-Translator: grptx\n"
 "Language-Team: German\n"
@@ -15,67 +15,75 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension.js:60
+#: extension.js:65
 msgid "Updating…"
 msgstr "Wird aktualisiert…"
 
-#: extension.js:64
+#: extension.js:69
 msgid "Refresh now"
 msgstr "Jetzt aktualisieren"
 
-#: extension.js:68 prefs.js:36
+#: extension.js:73 prefs.js:40
 msgid "Refresh interval"
 msgstr "Aktualisierungsintervall"
 
-#: extension.js:71 prefs.js:39
+#: extension.js:76 prefs.js:43
 #, javascript-format
 msgid "%d min"
 msgstr "%d Min."
 
-#: extension.js:167
+#: extension.js:84 prefs.js:59
+msgid "Language"
+msgstr "Sprache"
+
+#: extension.js:209
 msgid "API key not found in ~/.config/gnome-deepseek-balance/key"
 msgstr "API-Schlüssel nicht gefunden in ~/.config/gnome-deepseek-balance/key"
 
-#: extension.js:194
+#: extension.js:236
 msgid "No balance returned"
 msgstr "Kein Guthaben übermittelt"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Total"
 msgstr "Gesamt"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Granted"
 msgstr "Gewährt"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Topped up"
 msgstr "Aufgeladen"
 
-#: extension.js:202
+#: extension.js:244
 msgid "⚠ Account unavailable"
 msgstr "⚠ Konto nicht verfügbar"
 
-#: extension.js:210
+#: extension.js:252
 msgid "Error"
 msgstr "Fehler"
 
-#: prefs.js:16
+#: prefs.js:18
 msgid "Left"
 msgstr "Links"
 
-#: prefs.js:18
+#: prefs.js:20
 msgid "Center"
 msgstr "Mitte"
 
-#: prefs.js:20
+#: prefs.js:22
 msgid "Right"
 msgstr "Rechts"
 
-#: prefs.js:37
+#: prefs.js:41
 msgid "How often the balance is fetched"
 msgstr "Wie oft das Guthaben abgerufen wird"
 
-#: prefs.js:46
+#: prefs.js:50
 msgid "Panel position"
 msgstr "Position in der Leiste"
+
+#: i18n.js:33
+msgid "System"
+msgstr "System"

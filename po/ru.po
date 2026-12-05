@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-deepseek-balance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:31+0100\n"
+"POT-Creation-Date: 2026-12-05 19:36+0100\n"
 "PO-Revision-Date: 2026-12-05 19:40+0100\n"
 "Last-Translator: grptx\n"
 "Language-Team: Russian\n"
@@ -16,67 +16,75 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: extension.js:60
+#: extension.js:65
 msgid "Updating…"
 msgstr "Обновление…"
 
-#: extension.js:64
+#: extension.js:69
 msgid "Refresh now"
 msgstr "Обновить сейчас"
 
-#: extension.js:68 prefs.js:36
+#: extension.js:73 prefs.js:40
 msgid "Refresh interval"
 msgstr "Интервал обновления"
 
-#: extension.js:71 prefs.js:39
+#: extension.js:76 prefs.js:43
 #, javascript-format
 msgid "%d min"
 msgstr "%d мин"
 
-#: extension.js:167
+#: extension.js:84 prefs.js:59
+msgid "Language"
+msgstr "Язык"
+
+#: extension.js:209
 msgid "API key not found in ~/.config/gnome-deepseek-balance/key"
 msgstr "Ключ API не найден в ~/.config/gnome-deepseek-balance/key"
 
-#: extension.js:194
+#: extension.js:236
 msgid "No balance returned"
 msgstr "Баланс не получен"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Total"
 msgstr "Всего"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Granted"
 msgstr "Начислено"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Topped up"
 msgstr "Пополнено"
 
-#: extension.js:202
+#: extension.js:244
 msgid "⚠ Account unavailable"
 msgstr "⚠ Аккаунт недоступен"
 
-#: extension.js:210
+#: extension.js:252
 msgid "Error"
 msgstr "Ошибка"
 
-#: prefs.js:16
+#: prefs.js:18
 msgid "Left"
 msgstr "Слева"
 
-#: prefs.js:18
+#: prefs.js:20
 msgid "Center"
 msgstr "По центру"
 
-#: prefs.js:20
+#: prefs.js:22
 msgid "Right"
 msgstr "Справа"
 
-#: prefs.js:37
+#: prefs.js:41
 msgid "How often the balance is fetched"
 msgstr "Как часто запрашивается баланс"
 
-#: prefs.js:46
+#: prefs.js:50
 msgid "Panel position"
 msgstr "Положение на панели"
+
+#: i18n.js:33
+msgid "System"
+msgstr "Системный"

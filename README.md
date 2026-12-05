@@ -4,7 +4,8 @@ A GNOME Shell extension that displays the remaining balance of your DeepSeek API
 
 - Balance refreshed automatically (default every 5 minutes; 1–60 minutes from the menu)
 - Click the indicator for a breakdown (total, granted, topped up) and a manual refresh
-- Preferences window for refresh interval and panel position (changes apply live)
+- Preferences window for refresh interval, panel position and language (changes apply live)
+- Language also selectable from the panel menu (System follows the session locale)
 - No external dependencies: uses libsoup, already shipped with GNOME
 
 ## Requirements
@@ -18,7 +19,7 @@ A GNOME Shell extension that displays the remaining balance of your DeepSeek API
 git clone https://github.com/grptx/gnome-deepseek-balance.git
 cd deepseek-indicator
 mkdir -p ~/.local/share/gnome-shell/extensions/deepseek-balance@grptx.github.io
-cp metadata.json extension.js prefs.js config.js ~/.local/share/gnome-shell/extensions/deepseek-balance@grptx.github.io/
+cp metadata.json extension.js prefs.js config.js i18n.js ~/.local/share/gnome-shell/extensions/deepseek-balance@grptx.github.io/
 ```
 
 Log out and back in (on Wayland the shell cannot be reloaded in place), then enable the extension:
@@ -82,12 +83,14 @@ UI strings use gettext; English is the source language. Translations included: I
 German, Spanish, Russian and Simplified Chinese (`po/*.po`).
 Building the package with translations requires `gettext` (`msgfmt`).
 
-To add a language, copy `po/it.po` to `po/<language>.po`, translate the `msgstr` entries and
-rebuild the package. `gnome-extensions pack` compiles the files in `po/` into `locale/`:
+The language can be selected from the panel menu or preferences; `System` follows the session
+locale. To add a language, copy `po/it.po` to `po/<language>.po`, translate the `msgstr` entries,
+add it to `LANGUAGES`/`ENDONYMS` in `config.js`/`i18n.js` and rebuild the package.
+`gnome-extensions pack` compiles the files in `po/` into `locale/`:
 
 ```sh
 gnome-extensions pack --podir=po --gettext-domain=gnome-deepseek-balance \
-    --extra-source=config.js --extra-source=LICENSE --force -o dist .
+    --extra-source=config.js --extra-source=i18n.js --extra-source=LICENSE --force -o dist .
 ```
 
 ## License

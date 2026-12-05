@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-deepseek-balance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:31+0100\n"
+"POT-Creation-Date: 2026-12-05 19:36+0100\n"
 "PO-Revision-Date: 2026-12-05 19:40+0100\n"
 "Last-Translator: grptx\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -15,67 +15,75 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: extension.js:60
+#: extension.js:65
 msgid "Updating…"
 msgstr "正在更新…"
 
-#: extension.js:64
+#: extension.js:69
 msgid "Refresh now"
 msgstr "立即刷新"
 
-#: extension.js:68 prefs.js:36
+#: extension.js:73 prefs.js:40
 msgid "Refresh interval"
 msgstr "刷新间隔"
 
-#: extension.js:71 prefs.js:39
+#: extension.js:76 prefs.js:43
 #, javascript-format
 msgid "%d min"
 msgstr "%d 分钟"
 
-#: extension.js:167
+#: extension.js:84 prefs.js:59
+msgid "Language"
+msgstr "语言"
+
+#: extension.js:209
 msgid "API key not found in ~/.config/gnome-deepseek-balance/key"
 msgstr "在 ~/.config/gnome-deepseek-balance/key 中找不到 API 密钥"
 
-#: extension.js:194
+#: extension.js:236
 msgid "No balance returned"
 msgstr "未返回余额"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Total"
 msgstr "总计"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Granted"
 msgstr "赠送"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Topped up"
 msgstr "充值"
 
-#: extension.js:202
+#: extension.js:244
 msgid "⚠ Account unavailable"
 msgstr "⚠ 账户不可用"
 
-#: extension.js:210
+#: extension.js:252
 msgid "Error"
 msgstr "错误"
 
-#: prefs.js:16
+#: prefs.js:18
 msgid "Left"
 msgstr "左"
 
-#: prefs.js:18
+#: prefs.js:20
 msgid "Center"
 msgstr "居中"
 
-#: prefs.js:20
+#: prefs.js:22
 msgid "Right"
 msgstr "右"
 
-#: prefs.js:37
+#: prefs.js:41
 msgid "How often the balance is fetched"
 msgstr "获取余额的频率"
 
-#: prefs.js:46
+#: prefs.js:50
 msgid "Panel position"
 msgstr "面板位置"
+
+#: i18n.js:33
+msgid "System"
+msgstr "系统"

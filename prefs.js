@@ -1,14 +1,16 @@
 // Preferences window, backed by the same KeyFile config as the extension.
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
-import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    LANGUAGES,
     POSITIONS,
     REFRESH_CHOICES,
     loadConfig,
     saveConfig,
 } from './config.js';
+import {initTranslation, languageLabel, setLanguage, _} from './i18n.js';
 
 function positionLabel(position) {
     switch (position) {
@@ -25,7 +27,9 @@ function positionLabel(position) {
 
 export default class DeepSeekBalancePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
+        initTranslation(this.path);
         const config = loadConfig();
+        setLanguage(config.language);
 
         const page = new Adw.PreferencesPage();
         const group = new Adw.PreferencesGroup({title: 'DeepSeek Balance'});
@@ -51,6 +55,15 @@ export default class DeepSeekBalancePreferences extends ExtensionPreferences {
         });
         group.add(positionRow);
 
+        const languageRow = new Adw.ComboRow({
+            title: _('Language'),
+            model: new Gtk.StringList({
+                strings: LANGUAGES.map(l => languageLabel(l)),
+            }),
+            selected: Math.max(0, LANGUAGES.indexOf(config.language)),
+        });
+        group.add(languageRow);
+
         intervalRow.connect('notify::selected', () => {
             config.refreshSeconds = REFRESH_CHOICES[intervalRow.selected];
             saveConfig(config);
@@ -58,6 +71,11 @@ export default class DeepSeekBalancePreferences extends ExtensionPreferences {
 
         positionRow.connect('notify::selected', () => {
             config.panelPosition = POSITIONS[positionRow.selected];
+            saveConfig(config);
+        });
+
+        languageRow.connect('notify::selected', () => {
+            config.language = LANGUAGES[languageRow.selected];
             saveConfig(config);
         });
     }

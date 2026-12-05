@@ -6,11 +6,14 @@ export const DEFAULT_REFRESH_SECONDS = 300;
 export const REFRESH_CHOICES = [60, 300, 900, 1800, 3600];
 export const POSITIONS = ['left', 'center', 'right'];
 export const DEFAULT_POSITION = 'right';
+export const LANGUAGES = ['system', 'en', 'it', 'fr', 'de', 'es', 'ru', 'zh_CN'];
+export const DEFAULT_LANGUAGE = 'system';
 
 export function loadConfig() {
     const config = {
         refreshSeconds: DEFAULT_REFRESH_SECONDS,
         panelPosition: DEFAULT_POSITION,
+        language: DEFAULT_LANGUAGE,
     };
 
     const keyFile = new GLib.KeyFile();
@@ -36,6 +39,14 @@ export function loadConfig() {
         // keep the default
     }
 
+    try {
+        const language = keyFile.get_string('main', 'language');
+        if (LANGUAGES.includes(language))
+            config.language = language;
+    } catch {
+        // keep the default
+    }
+
     return config;
 }
 
@@ -49,6 +60,7 @@ export function saveConfig(config) {
         }
         keyFile.set_integer('main', 'refresh_seconds', config.refreshSeconds);
         keyFile.set_string('main', 'panel_position', config.panelPosition);
+        keyFile.set_string('main', 'language', config.language);
 
         GLib.mkdir_with_parents(GLib.path_get_dirname(CONFIG_FILE), 0o700);
         // Atomic replace so the running extension never reads a half-written file.

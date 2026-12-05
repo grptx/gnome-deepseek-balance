@@ -8,8 +8,9 @@ import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {CONFIG_FILE, REFRESH_CHOICES, loadConfig, saveConfig} from './config.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {CONFIG_FILE, LANGUAGES, REFRESH_CHOICES, loadConfig, saveConfig} from './config.js';
+import {initTranslation, languageLabel, setLanguage, _} from './i18n.js';
 
 const API_URL = 'https://api.deepseek.com/user/balance';
 const CURRENCY_SYMBOL = {USD: '$', CNY: '¥'};
@@ -20,7 +21,9 @@ function formatAmount(info) {
 
 export default class DeepSeekBalanceExtension extends Extension {
     enable() {
+        initTranslation(this.path);
         this._config = loadConfig();
+        setLanguage(this._config.language);
 
         this._session = new Soup.Session();
         this._session.timeout = 15;
@@ -45,7 +48,9 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._label = null;
         this._details = null;
         this._intervalMenu = null;
+        this._languageMenu = null;
         this._refreshItems = [];
+        this._languageItems = [];
         this._config = null;
     }
 
@@ -75,6 +80,17 @@ export default class DeepSeekBalanceExtension extends Extension {
         }
         this._button.menu.addMenuItem(this._intervalMenu);
         this._syncRefreshOrnament();
+
+        this._languageMenu = new PopupMenu.PopupSubMenuMenuItem(_('Language'));
+        this._languageItems = [];
+        for (const lang of LANGUAGES) {
+            const item = new PopupMenu.PopupMenuItem(languageLabel(lang));
+            item.connect('activate', () => this._setLanguage(lang));
+            this._languageMenu.menu.addMenuItem(item);
+            this._languageItems.push([lang, item]);
+        }
+        this._button.menu.addMenuItem(this._languageMenu);
+        this._syncLanguageOrnament();
 
         Main.panel.addToStatusArea(this.uuid, this._button, 0, this._config.panelPosition);
     }
@@ -107,9 +123,26 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._refresh();
     }
 
+    _setLanguage(lang) {
+        if (lang === this._config.language)
+            return;
+        this._config.language = lang;
+        saveConfig(this._config);
+        setLanguage(lang);
+        this._recreateButton();
+    }
+
     _syncRefreshOrnament() {
         for (const [seconds, item] of this._refreshItems) {
             item.setOrnament(seconds === this._config.refreshSeconds
+                ? PopupMenu.Ornament.DOT
+                : PopupMenu.Ornament.NO_DOT);
+        }
+    }
+
+    _syncLanguageOrnament() {
+        for (const [lang, item] of this._languageItems) {
+            item.setOrnament(lang === this._config.language
                 ? PopupMenu.Ornament.DOT
                 : PopupMenu.Ornament.NO_DOT);
         }
@@ -134,15 +167,24 @@ export default class DeepSeekBalanceExtension extends Extension {
         if (!this._button)
             return;
         const config = loadConfig();
+        let rebuild = false;
+
         if (config.refreshSeconds !== this._config.refreshSeconds) {
             this._config.refreshSeconds = config.refreshSeconds;
             this._syncRefreshOrnament();
             this._startTimer();
         }
+        if (config.language !== this._config.language) {
+            this._config.language = config.language;
+            setLanguage(config.language);
+            rebuild = true;
+        }
         if (config.panelPosition !== this._config.panelPosition) {
             this._config.panelPosition = config.panelPosition;
-            this._recreateButton();
+            rebuild = true;
         }
+        if (rebuild)
+            this._recreateButton();
     }
 
     _readKey() {

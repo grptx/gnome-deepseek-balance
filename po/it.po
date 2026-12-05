@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-deepseek-balance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:31+0100\n"
+"POT-Creation-Date: 2026-12-05 19:36+0100\n"
 "PO-Revision-Date: 2026-12-05 19:31+0100\n"
 "Last-Translator: grptx\n"
 "Language-Team: Italian\n"
@@ -15,67 +15,75 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension.js:60
+#: extension.js:65
 msgid "Updating…"
 msgstr "Aggiornamento…"
 
-#: extension.js:64
+#: extension.js:69
 msgid "Refresh now"
 msgstr "Aggiorna ora"
 
-#: extension.js:68 prefs.js:36
+#: extension.js:73 prefs.js:40
 msgid "Refresh interval"
 msgstr "Intervallo di aggiornamento"
 
-#: extension.js:71 prefs.js:39
+#: extension.js:76 prefs.js:43
 #, javascript-format
 msgid "%d min"
 msgstr "%d min"
 
-#: extension.js:167
+#: extension.js:84 prefs.js:59
+msgid "Language"
+msgstr "Lingua"
+
+#: extension.js:209
 msgid "API key not found in ~/.config/gnome-deepseek-balance/key"
 msgstr "API key non trovata in ~/.config/gnome-deepseek-balance/key"
 
-#: extension.js:194
+#: extension.js:236
 msgid "No balance returned"
 msgstr "Nessun saldo restituito"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Total"
 msgstr "Totale"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Granted"
 msgstr "Omaggio"
 
-#: extension.js:200
+#: extension.js:242
 msgid "Topped up"
 msgstr "Ricarica"
 
-#: extension.js:202
+#: extension.js:244
 msgid "⚠ Account unavailable"
 msgstr "⚠ Account non disponibile"
 
-#: extension.js:210
+#: extension.js:252
 msgid "Error"
 msgstr "Errore"
 
-#: prefs.js:16
+#: prefs.js:18
 msgid "Left"
 msgstr "Sinistra"
 
-#: prefs.js:18
+#: prefs.js:20
 msgid "Center"
 msgstr "Centro"
 
-#: prefs.js:20
+#: prefs.js:22
 msgid "Right"
 msgstr "Destra"
 
-#: prefs.js:37
+#: prefs.js:41
 msgid "How often the balance is fetched"
 msgstr "Ogni quanto viene letto il saldo"
 
-#: prefs.js:46
+#: prefs.js:50
 msgid "Panel position"
 msgstr "Posizione nella barra"
+
+#: i18n.js:33
+msgid "System"
+msgstr "Sistema"
