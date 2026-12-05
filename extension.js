@@ -1,6 +1,7 @@
 // DeepSeek API credit in the top panel.
 // Key: $XDG_CONFIG_HOME/deepseek-indicator/key (or $DEEPSEEK_API_KEY).
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import Soup from 'gi://Soup?version=3.0';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
@@ -8,49 +9,18 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {CONFIG_FILE, REFRESH_CHOICES, loadConfig, saveConfig} from './config.js';
 
 const API_URL = 'https://api.deepseek.com/user/balance';
-const CONFIG_FILE = GLib.build_filenamev([GLib.get_user_config_dir(), 'deepseek-indicator', 'config']);
-const DEFAULT_REFRESH_SECONDS = 300;
-const REFRESH_CHOICES = [60, 300, 900, 1800, 3600];
 const CURRENCY_SYMBOL = {USD: '$', CNY: '¥'};
 
 function formatAmount(info) {
     return `${CURRENCY_SYMBOL[info.currency] ?? `${info.currency} `}${info.total_balance}`;
 }
 
-function loadRefreshSeconds() {
-    try {
-        const keyFile = new GLib.KeyFile();
-        keyFile.load_from_file(CONFIG_FILE, GLib.KeyFileFlags.NONE);
-        const seconds = keyFile.get_integer('main', 'refresh_seconds');
-        if (REFRESH_CHOICES.includes(seconds))
-            return seconds;
-    } catch {
-        // no config yet: use the default
-    }
-    return DEFAULT_REFRESH_SECONDS;
-}
-
-function saveRefreshSeconds(seconds) {
-    try {
-        const keyFile = new GLib.KeyFile();
-        try {
-            keyFile.load_from_file(CONFIG_FILE, GLib.KeyFileFlags.NONE);
-        } catch {
-            // first write
-        }
-        keyFile.set_integer('main', 'refresh_seconds', seconds);
-        GLib.mkdir_with_parents(GLib.path_get_dirname(CONFIG_FILE), 0o700);
-        keyFile.save_to_file(CONFIG_FILE);
-    } catch (e) {
-        console.error(`DeepSeek Balance: impossibile salvare la configurazione: ${e.message}`);
-    }
-}
-
 export default class DeepSeekBalanceExtension extends Extension {
     enable() {
-        this._refreshSeconds = loadRefreshSeconds();
+        this._config = loadConfig();
         this._refreshItems = [];
 
         this._button = new PanelMenu.Button(0.0, 'DeepSeek Balance', false);
@@ -59,7 +29,7 @@ export default class DeepSeekBalanceExtension extends Extension {
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._button.add_child(this._label);
-        Main.panel.addToStatusArea(this.uuid, this._button);
+        Main.panel.addToStatusArea(this.uuid, this._button, 0, this._config.panelPosition);
 
         this._details = new PopupMenu.PopupMenuItem('Aggiornamento…', {reactive: false});
         this._button.menu.addMenuItem(this._details);
@@ -82,8 +52,8 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._session = new Soup.Session();
         this._session.timeout = 15;
 
+        this._startConfigMonitor();
         this._refresh();
-        // ponytail: interval only; panel position/prefs window skipped until requested.
         this._startTimer();
     }
 
@@ -92,6 +62,8 @@ export default class DeepSeekBalanceExtension extends Extension {
             GLib.source_remove(this._timerId);
             this._timerId = 0;
         }
+        this._configMonitor?.cancel();
+        this._configMonitor = null;
         this._session?.abort();
         this._session = null;
         this._button?.destroy();
@@ -103,17 +75,17 @@ export default class DeepSeekBalanceExtension extends Extension {
             GLib.source_remove(this._timerId);
             this._timerId = 0;
         }
-        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, this._refreshSeconds, () => {
+        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, this._config.refreshSeconds, () => {
             this._refresh();
             return GLib.SOURCE_CONTINUE;
         });
     }
 
     _setRefreshSeconds(seconds) {
-        if (seconds === this._refreshSeconds)
+        if (seconds === this._config.refreshSeconds)
             return;
-        this._refreshSeconds = seconds;
-        saveRefreshSeconds(seconds);
+        this._config.refreshSeconds = seconds;
+        saveConfig(this._config);
         this._syncRefreshOrnament();
         this._startTimer();
         this._refresh();
@@ -121,10 +93,58 @@ export default class DeepSeekBalanceExtension extends Extension {
 
     _syncRefreshOrnament() {
         for (const [seconds, item] of this._refreshItems) {
-            item.setOrnament(seconds === this._refreshSeconds
+            item.setOrnament(seconds === this._config.refreshSeconds
                 ? PopupMenu.Ornament.DOT
                 : PopupMenu.Ornament.NO_DOT);
         }
+    }
+
+    _startConfigMonitor() {
+        const dirPath = GLib.path_get_dirname(CONFIG_FILE);
+        try {
+            GLib.mkdir_with_parents(dirPath, 0o700);
+            this._configMonitor = Gio.File.new_for_path(dirPath).monitor_directory(
+                Gio.FileMonitorFlags.WATCH_MOVES, null);
+            this._configMonitor.connect('changed', (monitor, file) => {
+                if (file && file.get_basename() === GLib.path_get_basename(CONFIG_FILE))
+                    this._onConfigChanged();
+            });
+        } catch (e) {
+            console.error(`DeepSeek Balance: impossibile monitorare la configurazione: ${e.message}`);
+        }
+    }
+
+    _onConfigChanged() {
+        if (!this._button)
+            return;
+        const config = loadConfig();
+        if (config.refreshSeconds !== this._config.refreshSeconds) {
+            this._config.refreshSeconds = config.refreshSeconds;
+            this._syncRefreshOrnament();
+            this._startTimer();
+        }
+        if (config.panelPosition !== this._config.panelPosition) {
+            this._config.panelPosition = config.panelPosition;
+            this._moveToPosition(config.panelPosition);
+        }
+    }
+
+    _moveToPosition(position) {
+        // ponytail: private panel boxes; there is no public API to move an indicator.
+        const box = {
+            left: Main.panel._leftBox,
+            center: Main.panel._centerBox,
+            right: Main.panel._rightBox,
+        }[position];
+        if (!box || !this._button)
+            return;
+
+        const container = this._button.container;
+        const parent = container.get_parent();
+        if (parent === box)
+            return;
+        parent?.remove_child(container);
+        box.insert_child_at_index(container, 0);
     }
 
     _readKey() {

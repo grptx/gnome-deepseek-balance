@@ -4,6 +4,7 @@ A GNOME Shell extension that displays the remaining balance of your DeepSeek API
 
 - Balance refreshed automatically (default every 5 minutes; 1–60 minutes from the menu)
 - Click the indicator for a breakdown (total, granted, topped up) and a manual refresh
+- Preferences window for refresh interval and panel position (changes apply live)
 - No external dependencies: uses libsoup, already shipped with GNOME
 
 ## Requirements
@@ -39,7 +40,9 @@ chmod 600 ~/.config/deepseek-indicator/key
 
 `$DEEPSEEK_API_KEY` is used as a fallback. The key is never written to the repository.
 
-The refresh interval is saved in `~/.config/deepseek-indicator/config`; change it from the panel menu.
+The refresh interval and panel position (left/center/right) are saved in
+`~/.config/deepseek-indicator/config`; change them from the panel menu or from the
+extension preferences (Extensions app → gear icon). Changes apply live.
 
 ## Check
 
