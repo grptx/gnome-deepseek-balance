@@ -1,5 +1,6 @@
 // Selective translation lookup: reads the bundled .mo catalogs directly so the
 // language can change at runtime without touching the shell process locale.
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {LANGUAGES} from './config.js';
@@ -18,10 +19,12 @@ const ENDONYMS = {
 let localeDir = null;
 let language = 'system';
 const catalogs = new Map();
+const pending = new Map();
 
 export function initTranslation(extensionPath) {
     localeDir = GLib.build_filenamev([extensionPath, 'locale']);
     catalogs.clear();
+    pending.clear();
 }
 
 export function setLanguage(value) {
@@ -34,11 +37,21 @@ export function languageLabel(value) {
     return ENDONYMS[value] ?? value;
 }
 
+export async function preloadCatalog() {
+    const lang = currentLanguage();
+    if (lang !== 'en')
+        await loadCatalog(lang);
+}
+
 export function _(msgid) {
-    const lang = language === 'system' ? systemLanguage() : language;
+    const lang = currentLanguage();
     if (lang === 'en')
         return msgid;
-    return loadCatalog(lang).get(msgid) || msgid;
+    return catalogs.get(lang)?.get(msgid) || msgid;
+}
+
+function currentLanguage() {
+    return language === 'system' ? systemLanguage() : language;
 }
 
 function systemLanguage() {
@@ -57,24 +70,41 @@ function systemLanguage() {
 
 function loadCatalog(lang) {
     if (catalogs.has(lang))
-        return catalogs.get(lang);
+        return Promise.resolve(catalogs.get(lang));
+    if (pending.has(lang))
+        return pending.get(lang);
 
-    const catalog = new Map();
-    catalogs.set(lang, catalog);
-    if (!localeDir)
-        return catalog;
+    const promise = new Promise(resolve => {
+        const catalog = new Map();
+        if (!localeDir) {
+            catalogs.set(lang, catalog);
+            resolve(catalog);
+            return;
+        }
 
-    const file = GLib.build_filenamev([localeDir, lang, 'LC_MESSAGES', `${DOMAIN}.mo`]);
-    let contents;
-    try {
-        [, contents] = GLib.file_get_contents(file);
-    } catch {
-        return catalog;
-    }
+        const file = Gio.File.new_for_path(
+            GLib.build_filenamev([localeDir, lang, 'LC_MESSAGES', `${DOMAIN}.mo`]));
+        file.load_contents_async(null, (source, res) => {
+            try {
+                const [ok, contents] = source.load_contents_finish(res);
+                if (ok)
+                    parseCatalog(contents, catalog);
+            } catch {
+                // missing or unreadable catalog: keep msgids
+            }
+            catalogs.set(lang, catalog);
+            pending.delete(lang);
+            resolve(catalog);
+        });
+    });
+    pending.set(lang, promise);
+    return promise;
+}
 
+function parseCatalog(contents, catalog) {
     const view = new DataView(contents.buffer, contents.byteOffset, contents.byteLength);
     if (view.getUint32(0, true) !== 0x950412de)
-        return catalog;
+        return;
 
     const count = view.getUint32(8, true);
     const originalsOffset = view.getUint32(12, true);
@@ -92,6 +122,4 @@ function loadCatalog(lang) {
         if (msgid)
             catalog.set(msgid, readString(translationsOffset, i));
     }
-
-    return catalog;
 }

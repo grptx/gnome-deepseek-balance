@@ -10,7 +10,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {CONFIG_FILE, LANGUAGES, REFRESH_CHOICES, loadConfig, saveConfig} from './config.js';
-import {initTranslation, languageLabel, setLanguage, _} from './i18n.js';
+import {initTranslation, languageLabel, preloadCatalog, setLanguage, _} from './i18n.js';
 
 const API_URL = 'https://api.deepseek.com/user/balance';
 const CURRENCY_SYMBOL = {USD: '$', CNY: '¥'};
@@ -20,10 +20,14 @@ function formatAmount(info) {
 }
 
 export default class DeepSeekBalanceExtension extends Extension {
-    enable() {
+    async enable() {
+        this._enabled = true;
         initTranslation(this.path);
         this._config = loadConfig();
         setLanguage(this._config.language);
+        await preloadCatalog();
+        if (!this._enabled)
+            return;
 
         this._session = new Soup.Session();
         this._session.timeout = 15;
@@ -35,6 +39,7 @@ export default class DeepSeekBalanceExtension extends Extension {
     }
 
     disable() {
+        this._enabled = false;
         if (this._timerId) {
             GLib.source_remove(this._timerId);
             this._timerId = 0;
@@ -123,13 +128,15 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._refresh();
     }
 
-    _setLanguage(lang) {
+    async _setLanguage(lang) {
         if (lang === this._config.language)
             return;
         this._config.language = lang;
         saveConfig(this._config);
         setLanguage(lang);
-        this._recreateButton();
+        await preloadCatalog();
+        if (this._enabled && this._button)
+            this._recreateButton();
     }
 
     _syncRefreshOrnament() {
@@ -163,8 +170,8 @@ export default class DeepSeekBalanceExtension extends Extension {
         }
     }
 
-    _onConfigChanged() {
-        if (!this._button)
+    async _onConfigChanged() {
+        if (!this._enabled || !this._button)
             return;
         const config = loadConfig();
         let rebuild = false;
@@ -177,6 +184,9 @@ export default class DeepSeekBalanceExtension extends Extension {
         if (config.language !== this._config.language) {
             this._config.language = config.language;
             setLanguage(config.language);
+            await preloadCatalog();
+            if (!this._enabled || !this._button)
+                return;
             rebuild = true;
         }
         if (config.panelPosition !== this._config.panelPosition) {
@@ -188,23 +198,34 @@ export default class DeepSeekBalanceExtension extends Extension {
     }
 
     _readKey() {
-        const path = GLib.build_filenamev([GLib.get_user_config_dir(), 'gnome-deepseek-balance', 'key']);
-        try {
-            const [, contents] = GLib.file_get_contents(path);
-            const key = new TextDecoder().decode(contents).trim();
-            if (key)
-                return key;
-        } catch {
-            // fall through to the env var
-        }
-        return GLib.getenv('DEEPSEEK_API_KEY') ?? '';
+        return new Promise(resolve => {
+            const path = GLib.build_filenamev([GLib.get_user_config_dir(), 'gnome-deepseek-balance', 'key']);
+            const file = Gio.File.new_for_path(path);
+            file.load_contents_async(null, (source, res) => {
+                try {
+                    const [ok, contents] = source.load_contents_finish(res);
+                    if (ok) {
+                        const key = new TextDecoder().decode(contents).trim();
+                        if (key) {
+                            resolve(key);
+                            return;
+                        }
+                    }
+                } catch {
+                    // fall through to the env var
+                }
+                resolve(GLib.getenv('DEEPSEEK_API_KEY') ?? '');
+            });
+        });
     }
 
-    _refresh() {
-        if (!this._button)
+    async _refresh() {
+        if (!this._enabled || !this._button)
             return;
 
-        const key = this._readKey();
+        const key = await this._readKey();
+        if (!this._enabled || !this._button || !this._session)
+            return;
         if (!key) {
             this._fail(_('API key not found in ~/.config/gnome-deepseek-balance/key'));
             return;
@@ -215,7 +236,7 @@ export default class DeepSeekBalanceExtension extends Extension {
         msg.request_headers.append('Accept', 'application/json');
 
         this._session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null, (session, res) => {
-            if (!this._button)
+            if (!this._enabled || !this._button)
                 return;
             try {
                 const bytes = session.send_and_read_finish(res);

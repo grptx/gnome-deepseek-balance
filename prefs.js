@@ -10,7 +10,7 @@ import {
     loadConfig,
     saveConfig,
 } from './config.js';
-import {initTranslation, languageLabel, setLanguage, _} from './i18n.js';
+import {initTranslation, languageLabel, preloadCatalog, setLanguage, _} from './i18n.js';
 
 function positionLabel(position) {
     switch (position) {
@@ -26,10 +26,11 @@ function positionLabel(position) {
 }
 
 export default class DeepSeekBalancePreferences extends ExtensionPreferences {
-    fillPreferencesWindow(window) {
+    async fillPreferencesWindow(window) {
         initTranslation(this.path);
         const config = loadConfig();
         setLanguage(config.language);
+        await preloadCatalog();
 
         const page = new Adw.PreferencesPage();
         const group = new Adw.PreferencesGroup({title: 'DeepSeek Balance'});
