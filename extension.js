@@ -44,8 +44,14 @@ export default class DeepSeekBalanceExtension extends Extension {
             GLib.source_remove(this._timerId);
             this._timerId = 0;
         }
-        this._configMonitor?.cancel();
-        this._configMonitor = null;
+        if (this._configMonitor) {
+            if (this._configChangedId) {
+                this._configMonitor.disconnect(this._configChangedId);
+                this._configChangedId = 0;
+            }
+            this._configMonitor.cancel();
+            this._configMonitor = null;
+        }
         this._session?.abort();
         this._session = null;
         this._clearButton();
@@ -168,7 +174,7 @@ export default class DeepSeekBalanceExtension extends Extension {
             GLib.mkdir_with_parents(dirPath, 0o700);
             this._configMonitor = Gio.File.new_for_path(dirPath).monitor_directory(
                 Gio.FileMonitorFlags.WATCH_MOVES, null);
-            this._configMonitor.connect('changed', (monitor, file) => {
+            this._configChangedId = this._configMonitor.connect('changed', (monitor, file) => {
                 if (file && file.get_basename() === GLib.path_get_basename(CONFIG_FILE))
                     this._onConfigChanged();
             });
