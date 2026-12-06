@@ -48,14 +48,7 @@ export default class DeepSeekBalanceExtension extends Extension {
         this._configMonitor = null;
         this._session?.abort();
         this._session = null;
-        this._button?.destroy();
-        this._button = null;
-        this._label = null;
-        this._details = null;
-        this._intervalMenu = null;
-        this._languageMenu = null;
-        this._refreshItems = [];
-        this._languageItems = [];
+        this._clearButton();
         this._config = null;
     }
 
@@ -101,10 +94,24 @@ export default class DeepSeekBalanceExtension extends Extension {
     }
 
     _recreateButton() {
-        this._button?.destroy();
-        this._button = null;
+        this._clearButton();
         this._addButton();
         this._refresh();
+    }
+
+    _clearButton() {
+        this._details?.destroy();
+        this._details = null;
+        this._intervalMenu?.destroy();
+        this._intervalMenu = null;
+        this._languageMenu?.destroy();
+        this._languageMenu = null;
+        this._label?.destroy();
+        this._label = null;
+        this._button?.destroy();
+        this._button = null;
+        this._refreshItems = [];
+        this._languageItems = [];
     }
 
     _startTimer() {
