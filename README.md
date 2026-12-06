@@ -28,6 +28,23 @@ Log out and back in (on Wayland the shell cannot be reloaded in place), then ena
 gnome-extensions enable deepseek-balance@grptx.github.io
 ```
 
+## Uninstall
+
+Remove the extension (this also disables it):
+
+```sh
+gnome-extensions uninstall deepseek-balance@grptx.github.io
+```
+
+Optionally delete the saved configuration and API key:
+
+```sh
+rm -rf ~/.config/gnome-deepseek-balance
+```
+
+If you installed it from extensions.gnome.org, you can also remove it from the Extensions app.
+The indicator disappears immediately; no logout is needed.
+
 ## Configuration
 
 The API key goes in `~/.config/gnome-deepseek-balance/key`:
